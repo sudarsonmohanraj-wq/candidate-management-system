@@ -1,4 +1,4 @@
-# RecruitCRM frontend
+# Candidate Management System frontend
 
 React frontend for the Candidate Spring Boot application. Docker builds the
 frontend and packages it into Spring Boot so the app and API share port `8080`.

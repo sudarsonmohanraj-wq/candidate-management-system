@@ -1,6 +1,6 @@
 import { ApiError } from './getErrorMessage'
 
-export const TOKEN_KEY = 'recruitcrm.jwt'
+export const TOKEN_KEY = 'candidate-management-system.jwt'
 
 export function readSessionToken() {
   return sessionStorage.getItem(TOKEN_KEY)

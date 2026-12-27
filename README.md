@@ -1,4 +1,4 @@
-# RecruitCRM Candidate
+# Candidate Management System
 
 Candidate management app with a Spring Boot REST API and a React frontend.
 
@@ -20,8 +20,10 @@ docker compose up --build
 This starts PostgreSQL and a Spring Boot application that serves both the
 React app and its API. Open `http://localhost:8080`. PostgreSQL remains
 available on port `5432`.
-The PostgreSQL data is kept in a Docker volume when the containers stop. Press
-`Ctrl+C` to stop the services, then use `docker compose down` to remove them.
+The PostgreSQL data is kept in a Docker volume when the containers stop. This
+version uses a fresh volume and database; data in the previous Docker volume is
+not migrated. Press `Ctrl+C` to stop the services, then use `docker compose down`
+to remove them.
 
 The Compose setup uses the development-only database password
 `candidate_dev_password`. To override it in PowerShell before starting:
@@ -96,13 +98,13 @@ With PostgreSQL running and `psql` installed, run this from the `Candidate`
 directory to append one million dummy candidates:
 
 ```powershell
-psql -h localhost -p 5432 -U postgres -d recruitcrm -f .\scripts\seed-million-candidates.sql
+psql -h localhost -p 5432 -U postgres -d candidate_management -f .\scripts\seed-million-candidates.sql
 ```
 
 With Docker Compose, you can use the PostgreSQL container's `psql` instead:
 
 ```powershell
-Get-Content -Raw .\scripts\seed-million-candidates.sql | docker compose exec -T db psql -U postgres -d recruitcrm
+Get-Content -Raw .\scripts\seed-million-candidates.sql | docker compose exec -T db psql -U postgres -d candidate_management
 ```
 
 The script creates names such as `DummyFirst0000001 DummyLast0000001`. It is
@@ -111,16 +113,16 @@ append-only; each run inserts another million rows.
 ## PostgreSQL
 
 The backend uses Spring Data JPA with PostgreSQL. Create a database named
-`recruitcrm`, then configure the connection using environment variables:
+`candidate_management`, then configure the connection using environment variables:
 
 ```powershell
-$env:DB_URL = "jdbc:postgresql://localhost:5432/recruitcrm"
+$env:DB_URL = "jdbc:postgresql://localhost:5432/candidate_management"
 $env:DB_USERNAME = "postgres"
 $env:DB_PASSWORD = "<your PostgreSQL password>"
 .\gradlew.bat bootRun
 ```
 
-`DB_URL` defaults to `jdbc:postgresql://localhost:5432/recruitcrm` and
+`DB_URL` defaults to `jdbc:postgresql://localhost:5432/candidate_management` and
 `DB_USERNAME` defaults to `postgres`; `DB_PASSWORD` must be set. Hibernate
 creates or updates the candidate table on startup, but this is not a production
 migration strategy.
