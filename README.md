@@ -98,6 +98,13 @@ Spring Boot run separately. The multi-stage `Dockerfile` builds the frontend
 and packages its static files into the Spring Boot application; `compose.yaml`
 starts that application alongside PostgreSQL.
 
+## AI Usage
+
+The application does not use AI at runtime. AI was used as a development aid
+for project analysis, documentation, setup guidance, and troubleshooting. See
+[AI Usage and Development Notes](./AI-Usage-and-Development-Notes.md) for the
+workflow summary and issues resolved during development.
+
 ## Candidate API
 
 - `POST /auth/register` — create an account (`email`, `password`; password must
@@ -127,24 +134,6 @@ in-memory session cache. Tokens expire after one hour by default. Configure
 `JWT_SECRET` and, optionally, `JWT_EXPIRATION_MS` through environment variables.
 The in-memory cache is shared only within one Spring instance; use a shared
 session store such as Redis before running multiple application replicas.
-
-## Generate dummy candidates
-
-With PostgreSQL running and `psql` installed, run this from the `Candidate`
-directory to append one million dummy candidates:
-
-```powershell
-psql -h localhost -p 5432 -U postgres -d candidate_management -f .\scripts\seed-million-candidates.sql
-```
-
-With Docker Compose, you can use the PostgreSQL container's `psql` instead:
-
-```powershell
-Get-Content -Raw .\scripts\seed-million-candidates.sql | docker compose exec -T db psql -U postgres -d candidate_management
-```
-
-The script creates names such as `DummyFirst0000001 DummyLast0000001`. It is
-append-only; each run inserts another million rows.
 
 ## PostgreSQL
 
