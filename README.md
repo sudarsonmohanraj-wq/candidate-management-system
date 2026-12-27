@@ -7,7 +7,7 @@ Candidate management app with a Spring Boot REST API and a React frontend.
 - Java 17 or newer
 - Node.js 20.19 or newer
 
-## Run locally
+## How to Run It Locally
 
 ### Start everything together (recommended)
 
@@ -47,6 +47,7 @@ docker compose up -d db
 Start Spring Boot from this directory:
 
 ```powershell
+$env:DB_PASSWORD = "candidate_dev_password"
 .\gradlew.bat bootRun
 ```
 
@@ -61,6 +62,41 @@ npm run dev
 Open `http://localhost:5173`. Vite proxies API requests to Spring Boot at
 `http://localhost:8080`. This development setup uses two web ports; use Docker
 Compose above for the single-port app.
+
+## Code Design
+
+The application is split into a React frontend, a Spring Boot backend, and a
+PostgreSQL database.
+
+### Frontend
+
+- `frontend/src/main.jsx` mounts the React application.
+- `frontend/src/App.jsx` manages login state and client-side navigation.
+- `frontend/src/pages/` contains the authentication, candidate list, and
+  candidate form/detail views.
+- `frontend/src/api/` contains the HTTP calls for authentication and candidate
+  operations, along with session-token handling.
+
+### Backend
+
+- `src/main/java/org/example/` contains the Spring Boot application.
+- `AuthController` and `CandidateController` expose the authentication and
+  candidate REST endpoints.
+- `AuthService` handles registration and login. `JwtService`,
+  `JwtAuthenticationFilter`, `SecurityConfig`, and `UserSessionCache` provide
+  token creation, request authentication, access rules, and active-session
+  validation.
+- `Candidate` and `AuthAccount` are JPA entities; their repositories provide
+  database access. Candidate endpoints use `CandidateRepository` directly.
+- `SpaWebConfig` forwards frontend routes to the React entry page.
+
+### Request and deployment flow
+
+The frontend calls the REST API, controllers validate and process requests,
+and repositories read or write PostgreSQL data. In local development, Vite and
+Spring Boot run separately. The multi-stage `Dockerfile` builds the frontend
+and packages its static files into the Spring Boot application; `compose.yaml`
+starts that application alongside PostgreSQL.
 
 ## Candidate API
 
